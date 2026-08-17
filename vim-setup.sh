@@ -1,61 +1,41 @@
-" ---------------Custom---------------
-" File Types & Syntax Highlighting
-filetype on
-filetype plugin on
-filetype indent on
-" language zh_TW.UTF-8
-set clipboard=unnamedplus,unnamed,autoselect
-syntax enable
-set nocompatible
-" Relative line number
-set nu
-set rnu
-" set ts=4
-set expandtab
-set autoindent
-" set shiftwidth=4
-" set nobackup
-set ruler
-set bg=dark
-set mouse=a
-set cursorline
-set backspace=2
-" Search Settings
-set incsearch
-set ignorecase
-highlight LineNr cterm=bold ctermfg=brown ctermbg=NONE
-highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=NONE
-au FileType html,css set shiftwidth=2
+#!/usr/bin/env bash
+set -euo pipefail
 
-:inoremap ( ()<LEFT>
-:inoremap ) <c-r>=ClosePair(')')<CR>
-:inoremap { {}<LEFT>
-:inoremap } <c-r>=ClosePair('}')<CR>
-:inoremap [ []<LEFT>
-:inoremap ] <c-r>=ClosePair(']')<CR>
-:inoremap " <c-r>=Quote('"')<CR>
-:inoremap ' <c-r>=Quote("'")<CR>
-:inoremap <CR> <c-r>=OpenBracket('}')<CR>
-function! ClosePair(char)
-    if getline('.')[col('.') - 1] == a:char
-		        return "\<Right>"
-	else
-			    return a:char
-	endif
-endfunction
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCE_VIMRC="$REPO_DIR/.vimrc"
+TARGET_VIMRC="$HOME/.vimrc"
 
-function! Quote(char)
-    if getline('.')[col('.') - 1] == a:char
-		        return "\<Right>"
-	else
-			    return a:char . a:char . "\<Left>"
-	endif
-endfunction
+if [ ! -f "$SOURCE_VIMRC" ]; then
+    echo "Error: $SOURCE_VIMRC not found" >&2
+    exit 1
+fi
 
-function! OpenBracket(char)
-    if getline('.')[col('.') - 1] == a:char
-        return "\<CR>\<ESC>\O"
+if ! command -v vim >/dev/null 2>&1; then
+    echo "vim not found, installing..."
+    if command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y vim
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y vim
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --noconfirm vim
+    elif command -v brew >/dev/null 2>&1; then
+        brew install vim
     else
-        return "\<CR>"
-    endif
-endfunction
+        echo "Error: could not detect a supported package manager. Install vim manually and re-run this script." >&2
+        exit 1
+    fi
+fi
+
+if [ -e "$TARGET_VIMRC" ] || [ -L "$TARGET_VIMRC" ]; then
+    if [ -L "$TARGET_VIMRC" ] && [ "$(readlink "$TARGET_VIMRC")" = "$SOURCE_VIMRC" ]; then
+        echo "$TARGET_VIMRC already links to $SOURCE_VIMRC, nothing to do."
+        exit 0
+    fi
+    BACKUP="$TARGET_VIMRC.bak.$(date +%Y%m%d%H%M%S)"
+    echo "Backing up existing $TARGET_VIMRC to $BACKUP"
+    mv "$TARGET_VIMRC" "$BACKUP"
+fi
+
+ln -s "$SOURCE_VIMRC" "$TARGET_VIMRC"
+echo "Linked $TARGET_VIMRC -> $SOURCE_VIMRC"

@@ -1,0 +1,13 @@
+# Vim swap/backup/undo files
+*.swp
+*.swo
+*~
+.*.sw[a-z]
+*.un~
+
+# Backups created by vim-setup.sh (~/.vimrc.bak.<timestamp>)
+*.bak.*
+
+# OS cruft
+.DS_Store
+Thumbs.db
