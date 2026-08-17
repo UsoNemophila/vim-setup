@@ -5,8 +5,8 @@ Personal Vim configuration.
 ## Install
 
 ```bash
-git clone https://github.com/nighteraser/my-env-setup.git
-cd my-env-setup
+git clone https://github.com/UsoNemophila/vim-setup.git
+cd vim-setup
 ./vim-setup.sh
 ```
 
