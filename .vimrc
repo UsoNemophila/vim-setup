@@ -4,7 +4,6 @@ filetype on
 filetype plugin on
 filetype indent on
 " language zh_TW.UTF-8
-set clipboard=unnamedplus,unnamed,autoselect
 syntax enable
 set nocompatible
 " Relative line number
@@ -26,6 +25,32 @@ set ignorecase
 highlight LineNr cterm=bold ctermfg=brown ctermbg=NONE
 highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=NONE
 au FileType html,css set shiftwidth=2
+
+" ---- Clipboard over SSH (OSC 52) ----
+set clipboard=unnamedplus,unnamed
+if has('nvim')
+  if !empty($SSH_TTY)
+lua << EOF
+  local osc52 = require('vim.ui.clipboard.osc52')
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(''), '\n'), vim.fn.getregtype('') }
+  end
+  vim.g.clipboard = {
+    name = 'OSC 52',
+    copy  = { ['+'] = osc52.copy('+'), ['*'] = osc52.copy('*') },
+    paste = { ['+'] = paste, ['*'] = paste },
+  }
+EOF
+  endif
+else
+  augroup OSCYank
+    autocmd!
+    autocmd TextYankPost *
+        \ if exists(':OSCYankRegister') && v:event.operator is 'y' && v:event.regname is '' |
+        \ execute 'OSCYankRegister "' |
+        \ endif
+  augroup END
+endif
 
 :inoremap ( ()<LEFT>
 :inoremap ) <c-r>=ClosePair(')')<CR>
