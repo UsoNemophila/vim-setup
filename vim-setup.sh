@@ -27,6 +27,18 @@ if ! command -v vim >/dev/null 2>&1; then
     fi
 fi
 
+# vim-oscyank: copy yanks to the local clipboard over SSH (OSC 52)
+OSCYANK_DIR="$HOME/.vim/pack/plugins/start/vim-oscyank"
+if [ -d "$OSCYANK_DIR" ]; then
+    echo "vim-oscyank already installed at $OSCYANK_DIR"
+elif command -v git >/dev/null 2>&1; then
+    echo "Installing vim-oscyank to $OSCYANK_DIR"
+    mkdir -p "$(dirname "$OSCYANK_DIR")"
+    git clone --depth 1 https://github.com/ojroques/vim-oscyank.git "$OSCYANK_DIR"
+else
+    echo "Warning: git not found, skipping vim-oscyank install (SSH clipboard copy won't work in Vim)." >&2
+fi
+
 if [ -e "$TARGET_VIMRC" ] || [ -L "$TARGET_VIMRC" ]; then
     if [ -L "$TARGET_VIMRC" ] && [ "$(readlink "$TARGET_VIMRC")" = "$SOURCE_VIMRC" ]; then
         echo "$TARGET_VIMRC already links to $SOURCE_VIMRC, nothing to do."

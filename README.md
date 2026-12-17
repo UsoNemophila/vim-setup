@@ -12,6 +12,7 @@ cd vim-setup
 
 `vim-setup.sh`:
 - installs `vim` if it isn't already present (supports apt, dnf, pacman, and Homebrew)
+- installs the [vim-oscyank](https://github.com/ojroques/vim-oscyank) plugin to `~/.vim/pack/plugins/start/vim-oscyank` (skipped if already there; needs `git`)
 - backs up any existing `~/.vimrc` (as `~/.vimrc.bak.<timestamp>`)
 - symlinks this repo's `.vimrc` to `~/.vimrc`
 
@@ -31,7 +32,7 @@ Since it's a symlink, pulling future updates in this repo (`git pull`) updates `
 When you yank (`y`) in Vim on a remote machine, the text is copied to the clipboard of the computer you're SSH-ing **from**, using the OSC 52 terminal escape sequence. Your terminal must support OSC 52 (e.g. Windows Terminal, iTerm2, WezTerm, kitty, Alacritty; tmux needs `set -g set-clipboard on`).
 
 - **Neovim (0.10+)**: works out of the box — when `$SSH_TTY` is set, the built-in `vim.ui.clipboard.osc52` provider is used for the `+` / `*` registers. Pasting uses the unnamed register (OSC 52 paste is not requested from the terminal).
-- **Vim**: requires the [vim-oscyank](https://github.com/ojroques/vim-oscyank) plugin. Every plain `y` into the unnamed register is then forwarded with `:OSCYankRegister`. Install it with Vim's built-in package manager:
+- **Vim**: requires the [vim-oscyank](https://github.com/ojroques/vim-oscyank) plugin. Every plain `y` into the unnamed register is then forwarded with `:OSCYankRegister`. `vim-setup.sh` installs it automatically; to install it by hand:
 
   ```bash
   git clone https://github.com/ojroques/vim-oscyank.git ~/.vim/pack/plugins/start/vim-oscyank
